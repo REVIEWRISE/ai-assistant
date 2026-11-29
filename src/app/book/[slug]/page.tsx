@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { FloatingBookingChatbot } from "@/components/floating-booking-chatbot";
+import { BookingForm } from "@/components/booking-form";
+import { bookingGateUserMessage } from "@/lib/booking-org-gate";
+import { loadBookingSchedule } from "@/lib/booking-schedule";
 import { assertOrgFeatureAccess } from "@/lib/entitlements";
 import { prisma } from "@/lib/prisma";
 import { loadPublicChatbotConfig } from "@/lib/public-chatbot-config";
@@ -13,7 +15,7 @@ type Props = {
 function findOrganization(slug: string) {
   return prisma.organization.findUnique({
     where: { bookingSlug: slug.toLowerCase() },
-    select: { id: true, name: true },
+    select: { id: true, name: true, logoUrl: true, description: true },
   });
 }
 
@@ -42,22 +44,30 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
     );
   }
 
-  const cfg = await loadPublicChatbotConfig(org.id);
+  const [cfg, schedule] = await Promise.all([loadPublicChatbotConfig(org.id), loadBookingSchedule(org.id)]);
   const channel = (await searchParams)?.src === "qr" ? "qr" : "link";
 
   return (
-    <main className="mx-auto box-border h-[100dvh] w-full max-w-[460px] p-2 sm:py-6">
-      <FloatingBookingChatbot
-        organizationId={org.id}
-        organizationName={org.name}
-        welcomeMessage={cfg.welcomeMessage}
-        themeColor={cfg.themeColor}
-        iconColor={cfg.iconColor}
-        bookingFlow={cfg.bookingFlow}
-        voiceBooking={cfg.voiceBooking}
-        channel={channel}
-        fill
-      />
+    <main
+      className="flex min-h-[100dvh] items-center justify-center p-3 md:p-8"
+      style={{ background: `radial-gradient(circle at 20% 0%, color-mix(in srgb, ${cfg.themeColor} 22%, transparent), transparent 55%)` }}
+    >
+      <div className="w-full max-w-6xl">
+      {schedule.approved ? (
+        <BookingForm
+          organizationId={org.id}
+          organizationName={org.name}
+          logoUrl={org.logoUrl}
+          description={org.description}
+          themeColor={cfg.themeColor}
+          iconColor={cfg.iconColor}
+          channel={channel}
+          schedule={schedule}
+        />
+      ) : (
+        <p className="text-center text-sm text-[var(--color-text-muted)]">{bookingGateUserMessage("kb_not_approved")}</p>
+      )}
+      </div>
     </main>
   );
 }

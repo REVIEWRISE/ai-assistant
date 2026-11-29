@@ -32,6 +32,7 @@ import {
   markAppointmentCalendarSyncFailed,
   syncAppointmentToExternalCalendar,
 } from "@/lib/sync-appointment-calendar-event";
+import { loadBookingSchedule } from "@/lib/booking-schedule";
 import { assertOrgFeatureAccess } from "@/lib/entitlements";
 import { checkChatbotRateLimit } from "@/lib/rate-limit";
 import { WEB_BOOKING_SOURCES, webBookingSource } from "@/lib/appointment-source";
@@ -184,6 +185,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Organization not found" }, { status: 404 });
   }
 
+  // The booking form only offers open times; re-check in case the slot was taken meanwhile.
+  if (b.form === true) {
+    const { days } = await loadBookingSchedule(organizationId);
+    const startMs = parsed.startTime?.getTime();
+    if (days && !days.some((d) => d.times.some((t) => t.available && Date.parse(t.iso) === startMs))) {
+      return NextResponse.json({
+        saved: false,
+        reply: "That time is no longer available. Please pick another one.",
+      });
+    }
+  }
+
   const now = Date.now();
   const slackMs = 120_000;
   const debugTag = `[chatbot-booking:${organizationId.slice(0, 8)}]`;
@@ -245,6 +258,8 @@ export async function POST(request: Request) {
           where: {
             organizationId,
             source: { in: [...WEB_BOOKING_SOURCES] },
+            // Two different people asking for the same time are not a duplicate.
+            customerEmail: explicitCustomerEmail ?? parsed.customerEmail ?? null,
             startTime: parsed.startTime!,
             endTime: parsed.endTime!,
             partySize: parsed.partySize,

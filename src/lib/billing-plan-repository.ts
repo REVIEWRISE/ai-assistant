@@ -201,6 +201,9 @@ function mergeModules(lists: BillingPlanModule[][]): BillingPlanModule[] {
   return Array.from(byKey.values());
 }
 
+/** Last modules each plan returned, shown while the billing service is failing. Lost on restart. */
+const lastGoodPlanModules = new Map<string, BillingPlanModule[]>();
+
 async function loadPlanModules(
   planIds: Array<string | null | undefined>,
 ): Promise<Map<string, BillingPlanModule[]>> {
@@ -208,10 +211,11 @@ async function loadPlanModules(
   const entries = await Promise.all(
     unique.map(async (planId) => {
       try {
-        const detail = await getBillingPlanDetail(planId);
+        const detail = await getBillingPlanDetail(planId, { hasFallback: true });
+        lastGoodPlanModules.set(planId, detail.modules);
         return [planId, detail.modules] as const;
       } catch {
-        return [planId, [] as BillingPlanModule[]] as const;
+        return [planId, lastGoodPlanModules.get(planId) ?? []] as const;
       }
     }),
   );

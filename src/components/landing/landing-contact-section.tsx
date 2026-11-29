@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { DEMO_MAILTO } from "@/components/landing/landing-book-demo-section";
 import { LandingLogoMark } from "@/components/landing/landing-logo-mark";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from "@/lib/brand";
 import { trackContactClick, trackLandingCta } from "@/lib/analytics";
 
-const contactLinkClass = "font-semibold text-white underline-offset-4 hover:underline";
+const contactLinkClass = "inline-block py-2.5 font-semibold text-white underline-offset-4 hover:underline";
 
 export function LandingContactSection() {
   return (
@@ -31,14 +32,14 @@ export function LandingContactSection() {
               Start 14-day free trial
             </Link>
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=VyntRise%20Agent%20Demo%20Request`}
+              href={DEMO_MAILTO}
               onClick={() => {
                 trackContactClick("email", "demo_request");
-                trackLandingCta("Schedule Operator Demo", "contact_box", "mailto");
+                trackLandingCta("Book a demo", "contact_box", "mailto");
               }}
               className="lp-btn lp-btn-on-blue"
             >
-              Schedule a demo
+              Email us for a demo
             </a>
           </div>
         </div>

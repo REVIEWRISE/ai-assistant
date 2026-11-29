@@ -4,6 +4,7 @@ import {
   buildVoiceRetellBookingPromptSection,
 } from "@/lib/voice-retell-booking";
 import { buildRetellGeneralPromptWithKnowledge } from "@/lib/retell-voice-prompt";
+import { appendCallTransferPrompt, buildRetellTransferTools } from "@/lib/voice-call-transfer";
 import type { VoiceAgentKnowledgeConfig } from "@/lib/retell-voice-agent";
 
 export type VoiceAgentPromptPayload = {
@@ -54,6 +55,12 @@ export async function buildVoiceAgentPromptPayload(args: {
         };
       }
     }
+  }
+
+  generalPrompt = appendCallTransferPrompt(generalPrompt, args.knowledge);
+  if (args.includeRetellHttpTools !== false) {
+    const transferTools = buildRetellTransferTools(args.knowledge);
+    if (transferTools.length) generalTools = [...(generalTools ?? []), ...transferTools];
   }
 
   return { ok: true, generalPrompt, generalTools };

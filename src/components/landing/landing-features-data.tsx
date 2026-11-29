@@ -23,7 +23,6 @@ export const LANDING_FEATURES: LandingFeature[] = [
       "Custom brand voice & tone matching",
       "Instant sentiment & star-rating classification",
       "Automatic escalation for low reviews & critical keywords",
-      "Multi-channel inbox with 1-click publishing",
     ],
   },
   {
@@ -37,7 +36,6 @@ export const LANDING_FEATURES: LandingFeature[] = [
       "Bi-directional calendar synchronization",
       "Timezone-aware conflict detection",
       "Automated SMS/Email confirmations & reminders",
-      "Intelligent staff routing based on service type",
     ],
   },
   {
@@ -51,7 +49,6 @@ export const LANDING_FEATURES: LandingFeature[] = [
       "Sub-minute initial response SLA",
       "Automated qualification & budget scoring",
       "Seamless CRM & webhook data dispatch",
-      "Automated follow-up sequences for warm prospects",
     ],
   },
 ];

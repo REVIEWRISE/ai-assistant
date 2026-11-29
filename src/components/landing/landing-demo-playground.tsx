@@ -35,7 +35,7 @@ const TONES = [
 ] as const;
 
 function optionClass(selected: boolean) {
-  return `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+  return `min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
     selected
       ? "border-[var(--lp-solid)] bg-[var(--lp-solid)] text-white"
       : "border-[var(--color-border-hover)] text-[var(--color-text-muted)] hover:border-[var(--lp-accent)] hover:text-[var(--color-text)]"
@@ -77,7 +77,7 @@ export function LandingDemoPlayground() {
   };
 
   return (
-    <section id="demo-playground" className="lp-section lp-tinted">
+    <section id="demo-playground" className="lp-section">
       <div className="lp-wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-20">
         <div>
           <h2 className="lp-h2">See the AI respond in real time.</h2>

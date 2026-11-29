@@ -1,3 +1,4 @@
+import { LandingBookDemoSection } from "@/components/landing/landing-book-demo-section";
 import { LandingContactSection } from "@/components/landing/landing-contact-section";
 import { LandingDemoPlayground } from "@/components/landing/landing-demo-playground";
 import { LandingFaqSection } from "@/components/landing/landing-faq-section";
@@ -37,9 +38,9 @@ export default async function Home() {
 
         <LandingFeaturesSection />
 
-        <LandingDemoPlayground />
-
         <LandingPlaybookSection registerHref={registerHref} isLoggedIn={isLoggedIn} />
+
+        <LandingDemoPlayground />
 
         <LandingIntegrationsSection
           integrations={LANDING_INTEGRATIONS}
@@ -50,6 +51,8 @@ export default async function Home() {
         <LandingPricingSection plans={plans} registerHref={registerHref} isLoggedIn={isLoggedIn} />
 
         <LandingTestimonialsSection />
+
+        <LandingBookDemoSection />
 
         <LandingFaqSection faq={LANDING_FAQ} />
 

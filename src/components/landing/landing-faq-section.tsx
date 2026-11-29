@@ -25,11 +25,11 @@ export function LandingFaqSection({ faq }: { faq: readonly FaqItem[] }) {
             Have specific questions regarding your custom POS, multi-location compliance, or dedicated LLM hosting?
           </p>
           <a
-            href="#contact"
-            onClick={() => trackLandingCta("Talk with an engineer", "faq_sidebar", "#contact")}
+            href="#book-demo"
+            onClick={() => trackLandingCta("Book a demo", "faq_sidebar", "#book-demo")}
             className="lp-btn lp-btn-outline mt-7"
           >
-            Talk with an engineer
+            Book a demo
           </a>
         </div>
 

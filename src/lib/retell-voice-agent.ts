@@ -37,6 +37,9 @@ export type VoiceAgentKnowledgeConfig = {
   useOrganizationKnowledgeBase: boolean;
   requireApprovedKnowledgeBase: boolean;
   enablePhoneBooking: boolean;
+  /** Forward a live call to a real person. */
+  enableCallTransfer: boolean;
+  transferNumber: string;
 };
 
 export type VoiceAgentSettings = {
@@ -201,6 +204,8 @@ export function defaultVoiceAgentKnowledgeConfig(): VoiceAgentKnowledgeConfig {
     useOrganizationKnowledgeBase: true,
     requireApprovedKnowledgeBase: true,
     enablePhoneBooking: false,
+    enableCallTransfer: false,
+    transferNumber: "",
   };
 }
 
@@ -285,6 +290,8 @@ export function resolveVoiceAgentKnowledgeConfig(raw: unknown): VoiceAgentKnowle
       rec.enablePhoneBooking === undefined
         ? defaults.enablePhoneBooking
         : parseEnabledFlag(rec.enablePhoneBooking),
+    enableCallTransfer: parseEnabledFlag(rec.enableCallTransfer),
+    transferNumber: readString(rec.transferNumber).slice(0, 32),
   };
 }
 
@@ -357,5 +364,7 @@ export function parseVoiceAgentKnowledgeForm(raw: Record<string, unknown>): Voic
     useOrganizationKnowledgeBase: parseEnabledFlag(raw.use_org_knowledge_base),
     requireApprovedKnowledgeBase: parseEnabledFlag(raw.require_approved_knowledge_base),
     enablePhoneBooking: parseEnabledFlag(raw.enable_phone_booking),
+    enableCallTransfer: parseEnabledFlag(raw.enable_call_transfer),
+    transferNumber: readString(raw.transfer_number).slice(0, 32),
   };
 }
