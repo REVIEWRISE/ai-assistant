@@ -1,9 +1,11 @@
+import { CALL_TRANSFER_PROMPT_MARKER } from "@/lib/voice-call-transfer";
+
 export const RETELL_KNOWLEDGE_PROMPT_MARKER = "\n\n--- BUSINESS KNOWLEDGE ---\n";
 
 export function splitRetellGeneralPrompt(generalPrompt: string): string {
-  const idx = generalPrompt.indexOf(RETELL_KNOWLEDGE_PROMPT_MARKER);
-  if (idx === -1) return generalPrompt.trim();
-  return generalPrompt.slice(0, idx).trim();
+  // Appended sections are rebuilt on every sync, so they never belong to the editable prompt.
+  const [withoutTransfer] = generalPrompt.split(CALL_TRANSFER_PROMPT_MARKER);
+  return withoutTransfer.split(RETELL_KNOWLEDGE_PROMPT_MARKER)[0].trim();
 }
 
 export function buildRetellGeneralPromptWithKnowledge(

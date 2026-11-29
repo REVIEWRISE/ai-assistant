@@ -59,7 +59,6 @@ export default async function EmbedChatbotPage({
           themeColor={cfg.themeColor}
           iconColor={cfg.iconColor}
           bookingFlow={cfg.bookingFlow}
-          voiceBooking={cfg.voiceBooking}
           defaultOpen={sp.open === "1"}
           fill={sp.layout === "fill"}
         />

@@ -8,7 +8,7 @@ export const LANDING_INTEGRATIONS = [
 ] as const;
 
 export const LANDING_TRUSTED_BY = [
-  "Habesha Food",
+  "Habesha Market & Carry Out",
   "Liya Cookies",
   "Nazaret Market",
 ] as const;
@@ -41,8 +41,8 @@ export const LANDING_TESTIMONIALS = [
   {
     quote:
       "Our inbox used to pile up after busy weekends. Now review replies and catering questions get answered the same day. Regulars definitely notice.",
-    name: "Helen T.",
-    role: "Owner, Habesha Food",
+    name: "Million",
+    role: "Owner, Habesha Market & Carry Out",
   },
   {
     quote:

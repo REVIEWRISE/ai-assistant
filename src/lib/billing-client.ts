@@ -13,6 +13,11 @@ function billingLog(...args: unknown[]) {
   console.info(...args);
 }
 
+function billingLogWarn(...args: unknown[]) {
+  if (!billingDebugEnabled) return;
+  console.warn(...args);
+}
+
 function billingLogError(...args: unknown[]) {
   if (!billingDebugEnabled) return;
   console.error(...args);
@@ -73,6 +78,8 @@ export function isBillingConfigured(): boolean {
 }
 
 export type BillingFetchOptions = RequestInit & {
+  /** The caller can carry on without this response. */
+  hasFallback?: boolean;
   silent404?: boolean;
 };
 
@@ -91,6 +98,8 @@ export async function billingFetch(
   let lastError: Error | null = null;
 
   const maxAttempts = method === "GET" ? 2 : 1;
+  // Callers with a fallback only warn: a console error would raise the dev error overlay.
+  const logFailure = options.hasFallback ? billingLogWarn : billingLogError;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const startedAt = Date.now();
@@ -145,7 +154,7 @@ export async function billingFetch(
       if (res.status === 404 && options.silent404) {
         billingLog(`[billing] ← 404 ${method} ${normalizedPath} (${elapsedMs}ms) (not found)`);
       } else {
-        billingLogError(`[billing] ← ${res.status} ${method} ${normalizedPath} (${elapsedMs}ms) error response`, {
+        logFailure(`[billing] ← ${res.status} ${method} ${normalizedPath} (${elapsedMs}ms) error response`, {
           status: res.status,
           statusText: res.statusText,
           path: normalizedPath,
@@ -169,7 +178,7 @@ export async function billingFetch(
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
       if (!/^Billing API error /.test(lastError.message)) {
-        billingLogError(`[billing] ✕ ${method} ${normalizedPath} failed`, {
+        logFailure(`[billing] ✕ ${method} ${normalizedPath} failed`, {
           error: lastError.message,
           attempt,
           elapsedMs: Date.now() - startedAt,
@@ -185,7 +194,7 @@ export async function billingFetch(
   if (options.silent404 && lastError?.message.includes("Billing API error 404 ")) {
     billingLog(`[billing] (not found) ${method} ${normalizedPath}`);
   } else {
-    billingLogError(`[billing] giving up on ${method} ${normalizedPath}`, {
+    logFailure(`[billing] giving up on ${method} ${normalizedPath}`, {
       error: lastError?.message ?? "Billing API request failed.",
     });
   }
@@ -524,11 +533,14 @@ export async function listBillingModules(productId: string): Promise<BillingModu
     .filter((item): item is BillingModule => Boolean(item));
 }
 
-export async function getBillingPlanDetail(planId: string): Promise<{
+export async function getBillingPlanDetail(
+  planId: string,
+  options: { hasFallback?: boolean } = {},
+): Promise<{
   plan: BillingRemotePlan & { productId: string };
   modules: BillingPlanModule[];
 }> {
-  const res = await billingFetch(`/billing/admin/plans/${encodeURIComponent(planId)}`);
+  const res = await billingFetch(`/billing/admin/plans/${encodeURIComponent(planId)}`, options);
   const body = (await res.json()) as { plan?: unknown; modules?: unknown };
   const planRow = asRecord(body.plan);
   const normalized = normalizePlan(planRow);

@@ -724,7 +724,6 @@ export function ChatbotBookingFlowModal({
                     themeColor={config.themeColor}
                     iconColor={config.iconColor}
                     bookingFlow={draftBookingFlow}
-                    voiceBooking={config.voiceBooking}
                     defaultMode="chat"
                   />
                 </div>
@@ -763,7 +762,6 @@ export function ChatbotBookingFlowModal({
                 themeColor={config.themeColor}
                 iconColor={config.iconColor}
                 bookingFlow={draftBookingFlow}
-                voiceBooking={config.voiceBooking}
                 defaultMode="chat"
               />
             </div>

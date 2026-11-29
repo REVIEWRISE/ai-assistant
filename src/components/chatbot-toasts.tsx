@@ -9,7 +9,6 @@ type ToastKey = string | null;
 const successMessages: Record<string, string> = {
   saved: "Chatbot settings saved.",
   crm_saved: "CRM integration saved.",
-  voice_saved: "Voice booking settings saved.",
 };
 
 const errorMessages: Record<string, string> = {

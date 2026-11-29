@@ -30,6 +30,7 @@ import {
   parseVoiceAgentPhoneForm,
   resolveVoiceAgentSettings,
 } from "@/lib/retell-voice-agent";
+import { normalizeTransferNumber } from "@/lib/voice-call-transfer";
 import { requireOrgFeature } from "@/lib/entitlements";
 import { isCarrierKey, type CarrierKey } from "@/lib/call-forwarding-carriers";
 import {
@@ -105,6 +106,16 @@ export async function saveRetellVoiceAgentSettings(formData: FormData) {
   const phone = stored.phone;
   const knowledgeConfig = parseVoiceAgentKnowledgeForm(formEntries(formData));
   let retellConfig = parseRetellVoiceAgentForm(formEntries(formData), voices);
+
+  if (knowledgeConfig.enableCallTransfer) {
+    const number = normalizeTransferNumber(knowledgeConfig.transferNumber);
+    if (!number) redirect(`${VOICE_AGENT_ROUTE}?error=transfer_number_invalid`);
+    // Forwarding the agent to its own line would loop the caller back to it.
+    if (number === normalizeTransferNumber(phone.twilioPhoneNumber)) {
+      redirect(`${VOICE_AGENT_ROUTE}?error=transfer_number_is_agent`);
+    }
+    knowledgeConfig.transferNumber = number;
+  }
 
   if (isRetellApiConfigured() && !retellConfig.retellAgentId.trim()) {
     const created = await createVoiceAgentInRetell({

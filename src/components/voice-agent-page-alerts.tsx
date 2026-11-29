@@ -26,6 +26,14 @@ const messages: Record<string, { title: string; variant: "success" | "error" }> 
     variant: "error",
   },
   retell_sync_failed: { title: "Voice agent sync failed.", variant: "error" },
+  transfer_number_invalid: {
+    title: "Nothing was saved. Enter the forwarding number with its country code, like +1 555 123 4567.",
+    variant: "error",
+  },
+  transfer_number_is_agent: {
+    title: "Nothing was saved. The forwarding number cannot be your agent’s own number.",
+    variant: "error",
+  },
 };
 
 export function VoiceAgentPageAlerts({

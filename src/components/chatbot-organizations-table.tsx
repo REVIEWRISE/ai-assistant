@@ -6,10 +6,9 @@ import { BookingChatbotIcon } from "@/components/floating-booking-chatbot";
 import type { ChatbotConfigData } from "@/lib/chatbot-config";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { CHATBOT_EMBED_IFRAME_OPEN } from "@/lib/chatbot-embed-layout";
-import type { GenerateBookingFlowResult, GenerateVoiceGreetingResult } from "@/app/(protected)/appointments/(agent)/chatbot/actions";
+import type { GenerateBookingFlowResult } from "@/app/(protected)/appointments/(agent)/chatbot/actions";
 import { ChatbotBookingFlowModal } from "@/components/chatbot-booking-flow-modal";
 import { ChatbotCrmIntegrationModal } from "@/components/chatbot-crm-integration-modal";
-import { ChatbotVoiceBookingModal } from "@/components/chatbot-voice-booking-modal";
 import { ChatbotWidgetPreview } from "@/components/chatbot-widget-preview";
 
 function ChatbotEmbedSnippet({
@@ -132,9 +131,7 @@ type ChatbotOrganizationsTableProps = {
   readOnly?: boolean;
   onSaveChatbot: (formData: FormData) => void | Promise<void>;
   onSaveCrmIntegration: (formData: FormData) => void | Promise<void>;
-  onSaveVoiceBooking: (formData: FormData) => void | Promise<void>;
   onGenerateChatbot: (formData: FormData) => Promise<GenerateBookingFlowResult>;
-  onGenerateVoiceGreeting: (formData: FormData) => Promise<GenerateVoiceGreetingResult>;
 };
 
 export function ChatbotOrganizationsTable({
@@ -143,14 +140,11 @@ export function ChatbotOrganizationsTable({
   readOnly = false,
   onSaveChatbot,
   onSaveCrmIntegration,
-  onSaveVoiceBooking,
   onGenerateChatbot,
-  onGenerateVoiceGreeting,
 }: ChatbotOrganizationsTableProps) {
   const [configureModalOrg, setConfigureModalOrg] = useState<ChatbotOrgRow | null>(null);
   const [flowModalOrg, setFlowModalOrg] = useState<ChatbotOrgRow | null>(null);
   const [crmModalOrg, setCrmModalOrg] = useState<ChatbotOrgRow | null>(null);
-  const [voiceModalOrg, setVoiceModalOrg] = useState<ChatbotOrgRow | null>(null);
   const [previewTheme, setPreviewTheme] = useState("#22c55e");
   const [previewIcon, setPreviewIcon] = useState("#0f172a");
   const [previewWelcome, setPreviewWelcome] = useState("");
@@ -195,17 +189,6 @@ export function ChatbotOrganizationsTable({
           onClick: () => openBookingFlow(row),
         },
         {
-          id: "voice",
-          title: "Voice booking",
-          description: row.config.voiceBooking.enabled
-            ? `${row.config.voiceBooking.agentName} speaks on your website widget.`
-            : "Add a spoken greeting and voice profile for website visitors.",
-          status: row.config.voiceBooking.enabled ? "On" : "Off",
-          on: row.config.voiceBooking.enabled,
-          action: row.config.voiceBooking.enabled ? "Edit voice" : "Set up voice",
-          onClick: () => setVoiceModalOrg(row),
-        },
-        {
           id: "crm",
           title: "CRM sync",
           description: row.config.crmIntegration.enabled
@@ -227,7 +210,7 @@ export function ChatbotOrganizationsTable({
           <h2 className="text-lg font-semibold tracking-[-0.015em] text-[var(--color-text)]">Booking assistant</h2>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--color-text-muted)]">
             {row
-              ? `How the website assistant for ${row.name} looks, asks booking questions, speaks, and hands bookings to your CRM.`
+              ? `How the website assistant for ${row.name} looks, asks booking questions, and hands bookings to your CRM.`
               : "Pick a workspace to configure its booking assistant."}
           </p>
         </div>
@@ -247,7 +230,7 @@ export function ChatbotOrganizationsTable({
       </div>
 
       {row ? (
-        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:p-5 xl:grid-cols-4">
+        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:p-5 xl:grid-cols-3">
           {capabilities.map((capability) => (
             <div
               key={capability.id}
@@ -437,7 +420,7 @@ export function ChatbotOrganizationsTable({
                               Open chat panel
                             </p>
                             <p className="mt-1 text-[11px] leading-snug text-[var(--color-text-muted)]">
-                              Live widget preview — switch between chat and voice when voice booking is enabled.
+                              Live widget preview.
                             </p>
                             <div className="mt-3">
                               <ChatbotWidgetPreview
@@ -447,7 +430,6 @@ export function ChatbotOrganizationsTable({
                                 themeColor={previewTheme}
                                 iconColor={previewIcon}
                                 bookingFlow={configureModalOrg.config.bookingFlow}
-                                voiceBooking={configureModalOrg.config.voiceBooking}
                               />
                             </div>
                           </div>
@@ -470,21 +452,6 @@ export function ChatbotOrganizationsTable({
           onSave={onSaveChatbot}
           onGenerate={onGenerateChatbot}
           onClose={() => setFlowModalOrg(null)}
-        />
-      ) : null}
-
-      {voiceModalOrg ? (
-        <ChatbotVoiceBookingModal
-          organizationId={voiceModalOrg.id}
-          organizationName={voiceModalOrg.name}
-          initialConfig={voiceModalOrg.config.voiceBooking}
-          themeColor={voiceModalOrg.config.themeColor}
-          iconColor={voiceModalOrg.config.iconColor}
-          welcomeMessage={voiceModalOrg.config.welcomeMessage}
-          bookingFlow={voiceModalOrg.config.bookingFlow}
-          onSave={onSaveVoiceBooking}
-          onGenerateGreeting={onGenerateVoiceGreeting}
-          onClose={() => setVoiceModalOrg(null)}
         />
       ) : null}
 

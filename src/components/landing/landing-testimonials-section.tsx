@@ -1,8 +1,8 @@
 const TESTIMONIALS = [
   {
-    name: "Helen T.",
-    role: "Owner, Habesha Food",
-    initials: "HT",
+    name: "Million",
+    role: "Owner, Habesha Market & Carry Out",
+    initials: "M",
     metric: "8 hrs/week saved on reviews",
     quote:
       "Our inbox used to pile up after busy weekends. Now review replies and catering inquiries get drafted and published within 2 minutes. Our regulars and new guests definitely notice the speed.",
@@ -16,9 +16,9 @@ const TESTIMONIALS = [
       "Pre-order and custom holiday messages finally stay organized in one place. We respond faster during peak rushes without our team being glued to smartphones all day.",
   },
   {
-    name: "Samuel K.",
-    role: "Manager, Nazaret Market",
-    initials: "SK",
+    name: "Elsabet",
+    role: "Owner, Nazaret Market",
+    initials: "E",
     metric: "95% routine inquiries automated",
     quote:
       "Shoppers ask about inventory, specials, and operating hours all day. The agent handles routine questions accurately so our team stays focused on helping shoppers in the aisles.",
@@ -43,13 +43,13 @@ export function LandingTestimonialsSection() {
   const [featured, ...others] = TESTIMONIALS;
 
   return (
-    <section id="testimonials" className="lp-section border-t border-[var(--color-border)]">
+    <section id="testimonials" className="lp-section lp-tinted">
       <div className="lp-wrap">
         <h2 className="lp-h2 max-w-2xl">Real outcomes from busy local operators.</h2>
 
         <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
           <blockquote>
-            <p className="text-[clamp(1.375rem,2.5vw,2rem)] font-medium leading-[1.4] tracking-[-0.02em] text-[var(--color-text)]">
+            <p className="text-[clamp(1.25rem,2.5vw,2rem)] font-medium leading-[1.4] tracking-[-0.02em] text-[var(--color-text)]">
               &ldquo;{featured.quote}&rdquo;
             </p>
             <Author item={featured} />

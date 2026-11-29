@@ -232,7 +232,7 @@
 }
 
 .lp-h1 {
-  font-size: clamp(2.5rem, 5.1vw, 4.25rem);
+  font-size: clamp(2.125rem, 5.1vw, 4.25rem);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.035em;
@@ -496,4 +496,47 @@
   .landing-animate-in {
     animation: none;
   }
+}
+
+/* ── Swipeable rows on phones and tablets ────────────────── */
+/* Long card lists scroll sideways below the desktop layout, with the next card peeking in. */
+
+@media (max-width: 1023.98px) {
+  .lp-swipe {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 0.5rem;
+    scroll-padding-inline: 1rem;
+  }
+
+  .lp-swipe::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lp-swipe > * {
+    flex: 0 0 min(85%, 24rem);
+    scroll-snap-align: start;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .lp-swipe {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
+    scroll-padding-inline: 1.5rem;
+  }
+}
+
+.lp-swipe-hint {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .lp-swipe-hint { display: none; }
 }

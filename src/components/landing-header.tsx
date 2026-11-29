@@ -9,9 +9,10 @@ import { trackLandingNav, trackLandingCta } from "@/lib/analytics";
 
 const NAV = [
   { href: "#features", label: "Platform" },
-  { href: "#demo-playground", label: "Live Sandbox" },
   { href: "#playbook", label: "How it works" },
+  { href: "#demo-playground", label: "Live Sandbox" },
   { href: "#pricing", label: "Pricing" },
+  { href: "#book-demo", label: "Book a demo" },
   { href: "#faq", label: "FAQ" },
 ] as const;
 
@@ -30,19 +31,22 @@ export function LandingHeader({ isLoggedIn }: { isLoggedIn: boolean }) {
   }, []);
 
   useEffect(() => {
-    // Watches every section, so links clear while a section outside the nav is on screen.
-    const sections = document.querySelectorAll("main section[id]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActiveSection(`#${visible.target.id}`);
-      },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0.05, 0.2, 0.5] },
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // The section under a line 30% down the screen is the current one. Sections outside the menu clear it.
+    const sync = () => {
+      const line = window.innerHeight * 0.3;
+      let current = "";
+      document.querySelectorAll<HTMLElement>("main section[id]").forEach((section) => {
+        if (section.getBoundingClientRect().top <= line) current = `#${section.id}`;
+      });
+      setActiveSection(current);
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
   }, []);
 
   useEffect(() => {

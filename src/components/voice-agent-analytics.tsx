@@ -47,7 +47,8 @@ function getSentimentTone(sentiment: string | null): string {
   const s = (sentiment || "").toLowerCase().trim();
   if (s === "positive" || s === "friendly") return "vr-app-status-success";
   if (s === "negative" || s === "frustrated") return "vr-app-status-danger";
-  return "vr-app-status-warning";
+  // Neutral or unknown needs no attention, so it is grey rather than amber.
+  return "vr-app-status-muted";
 }
 
 function formatPhoneNumber(num: string | null): string {
