@@ -18,11 +18,11 @@ function PricingPlaceholder() {
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <a
-          href="#contact"
-          onClick={() => trackLandingCta("Talk with our team", "pricing_placeholder", "#contact")}
+          href="#book-demo"
+          onClick={() => trackLandingCta("Book a demo", "pricing_placeholder", "#book-demo")}
           className="lp-btn lp-btn-solid"
         >
-          Talk with our team
+          Book a demo
         </a>
         <Link
           href="/register"
@@ -94,7 +94,7 @@ export function LandingPricingSection({
         {!hasPlans ? (
           <PricingPlaceholder />
         ) : (
-          <div className="mt-12 grid gap-5 lg:mt-14 lg:grid-cols-3">
+          <div className="lp-swipe mt-10 grid gap-5 lg:mt-14 lg:grid-cols-3" tabIndex={0} role="region" aria-label="Plans">
             {plans.map((plan) => {
               const isYearly = interval === "yearly";
               const displayedPrice = isYearly
@@ -107,7 +107,7 @@ export function LandingPricingSection({
                 ? registerHref
                 : hasPricedInterval
                   ? `${registerHref}?plan=${encodeURIComponent(plan.slug)}&interval=${interval}`
-                  : "#contact";
+                  : "#book-demo";
 
               const featured = Boolean(plan.featured);
               const muted = featured ? "text-[var(--lp-on-blue-muted)]" : "text-[var(--color-text-muted)]";
@@ -157,7 +157,7 @@ export function LandingPricingSection({
                     }}
                     className={`lp-btn mt-7 w-full ${featured ? "lp-btn-white" : "lp-btn-outline"}`}
                   >
-                    {isLoggedIn ? "Open workspace" : hasPricedInterval ? "Start 14-day free trial" : "Talk with our team"}
+                    {isLoggedIn ? "Open workspace" : hasPricedInterval ? "Start 14-day free trial" : "Book a demo"}
                   </Link>
 
                   <ul className="mt-7 space-y-3">
@@ -185,6 +185,8 @@ export function LandingPricingSection({
             })}
           </div>
         )}
+
+        <p className="lp-swipe-hint mt-3" aria-hidden>Swipe to see more →</p>
 
         <p className="mt-8 text-center text-sm text-[var(--color-text-muted)]">
           14-day free trial · Cancel anytime with 1 click · 99.9% uptime SLA

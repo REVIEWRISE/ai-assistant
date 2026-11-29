@@ -27,7 +27,7 @@ export function LandingTrustedSection({ names = [] }: { names?: readonly string[
       <div className="lp-wrap py-12 sm:py-16">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
           {STATS.map(({ value, label }) => (
-            <div key={label} className="flex flex-col-reverse">
+            <div key={label} className="flex flex-col-reverse justify-end">
               <dt className="mt-2.5 text-sm text-[var(--color-text-muted)]">{label}</dt>
               <dd className="text-[clamp(2rem,4vw,3rem)] font-semibold leading-none tracking-[-0.03em] text-[var(--lp-accent)]">
                 {value}

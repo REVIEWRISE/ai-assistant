@@ -103,7 +103,7 @@ export function LandingHero({ isLoggedIn }: { isLoggedIn: boolean }) {
                         setApproved(false);
                         sendGAEvent("hero_tab_switch", { tab_id: tab.id, tab_label: tab.label });
                       }}
-                      className={`-mb-px border-b-2 pb-3 text-sm font-semibold transition-colors ${
+                      className={`-mb-px border-b-2 pb-3 pt-2 text-sm font-semibold transition-colors ${
                         active
                           ? "border-[var(--lp-accent)] text-[var(--color-text)]"
                           : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"

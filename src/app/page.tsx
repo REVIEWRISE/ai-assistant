@@ -19,15 +19,11 @@ import {
   LANDING_INTEGRATIONS,
   LANDING_TRUSTED_BY,
 } from "@/lib/landing-data";
-import { CONTACT_EMAIL } from "@/lib/brand";
 
 export default async function Home() {
   const isLoggedIn = await hasValidSession();
   const plans = await getPublicLandingPlans();
   const registerHref = isLoggedIn ? "/dashboard" : "/register";
-  // Read at request time, so the demo link can change without a rebuild.
-  const demoHref =
-    process.env.BOOKING_DEMO_URL?.trim() || `mailto:${CONTACT_EMAIL}?subject=VyntRise%20Agent%20Demo%20Request`;
 
   return (
     <div className="landing min-h-screen antialiased">
@@ -42,9 +38,9 @@ export default async function Home() {
 
         <LandingFeaturesSection />
 
-        <LandingDemoPlayground />
-
         <LandingPlaybookSection registerHref={registerHref} isLoggedIn={isLoggedIn} />
+
+        <LandingDemoPlayground />
 
         <LandingIntegrationsSection
           integrations={LANDING_INTEGRATIONS}
@@ -54,9 +50,9 @@ export default async function Home() {
 
         <LandingPricingSection plans={plans} registerHref={registerHref} isLoggedIn={isLoggedIn} />
 
-        <LandingBookDemoSection href={demoHref} />
-
         <LandingTestimonialsSection />
+
+        <LandingBookDemoSection />
 
         <LandingFaqSection faq={LANDING_FAQ} />
 
