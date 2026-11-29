@@ -31,10 +31,9 @@ export function LandingContactSection() {
               Start 14-day free trial
             </Link>
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=VyntRise%20Agent%20Demo%20Request`}
+              href="#book-demo"
               onClick={() => {
-                trackContactClick("email", "demo_request");
-                trackLandingCta("Schedule Operator Demo", "contact_box", "mailto");
+                trackLandingCta("Schedule Operator Demo", "contact_box", "#book-demo");
               }}
               className="lp-btn lp-btn-on-blue"
             >

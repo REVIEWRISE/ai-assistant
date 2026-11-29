@@ -1,8 +1,8 @@
 const TESTIMONIALS = [
   {
-    name: "Helen T.",
-    role: "Owner, Habesha Food",
-    initials: "HT",
+    name: "Million",
+    role: "Owner, Habesha Market & Carry Out",
+    initials: "M",
     metric: "8 hrs/week saved on reviews",
     quote:
       "Our inbox used to pile up after busy weekends. Now review replies and catering inquiries get drafted and published within 2 minutes. Our regulars and new guests definitely notice the speed.",
@@ -16,9 +16,9 @@ const TESTIMONIALS = [
       "Pre-order and custom holiday messages finally stay organized in one place. We respond faster during peak rushes without our team being glued to smartphones all day.",
   },
   {
-    name: "Samuel K.",
-    role: "Manager, Nazaret Market",
-    initials: "SK",
+    name: "Elsabet",
+    role: "Owner, Nazaret Market",
+    initials: "E",
     metric: "95% routine inquiries automated",
     quote:
       "Shoppers ask about inventory, specials, and operating hours all day. The agent handles routine questions accurately so our team stays focused on helping shoppers in the aisles.",

@@ -8,10 +8,8 @@ import { resolveChatbotConfigData } from "@/lib/chatbot-config";
 import { organizationChatbotSettingsSelect } from "@/lib/chatbot-settings-select";
 import {
   generateChatbotFromKnowledge,
-  generateVoiceBookingGreeting,
   saveChatbotConfig,
   saveCrmIntegration,
-  saveVoiceBooking,
 } from "./actions";
 
 const organizationSelect = {
@@ -66,9 +64,7 @@ export default async function AppointmentChatbotPage() {
         rows={rows}
         onSaveChatbot={saveChatbotConfig}
         onSaveCrmIntegration={saveCrmIntegration}
-        onSaveVoiceBooking={saveVoiceBooking}
         onGenerateChatbot={generateChatbotFromKnowledge}
-        onGenerateVoiceGreeting={generateVoiceBookingGreeting}
       />
     </div>
   );

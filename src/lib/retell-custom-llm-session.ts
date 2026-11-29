@@ -14,6 +14,12 @@ import {
   buildVoiceAgentPromptPayload,
   VOICE_LLM_STYLE_GUARDRAILS,
 } from "@/lib/retell-voice-llm-prompt";
+import {
+  activeTransferNumber,
+  buildOpenAiTransferTools,
+  CALL_TRANSFER_LINE,
+  CALL_TRANSFER_TOOL_NAME,
+} from "@/lib/voice-call-transfer";
 import { findVoiceAgentOrgByRetellAgentId } from "@/lib/voice-retell-booking";
 import type { RetellVoiceAgentConfig } from "@/lib/retell-voice-agent";
 import {
@@ -42,6 +48,8 @@ type SessionContext = {
   systemPrompt: string;
   openingMessage: string;
   tools: ReturnType<typeof buildOpenAiVoiceBookingTools>;
+  /** "" when this call cannot be forwarded to a person. */
+  transferNumber: string;
 };
 
 function readRetellAgentId(call: Record<string, unknown>): string {
@@ -152,9 +160,13 @@ export class RetellCustomLlmSession {
       return;
     }
 
+    // Retell can only transfer phone calls, so browser test calls are not offered it.
+    const knowledge =
+      call.call_type === "web_call" ? { ...orgMatch.knowledge, enableCallTransfer: false } : orgMatch.knowledge;
+
     const promptResult = await buildVoiceAgentPromptPayload({
       basePrompt: orgMatch.retell.systemPrompt,
-      knowledge: orgMatch.knowledge,
+      knowledge,
       organizationId: orgMatch.organizationId,
       includeRetellHttpTools: false,
     });
@@ -174,7 +186,8 @@ export class RetellCustomLlmSession {
       retell: orgMatch.retell,
       systemPrompt,
       openingMessage,
-      tools: buildOpenAiVoiceBookingTools(orgMatch.knowledge),
+      tools: [...buildOpenAiVoiceBookingTools(knowledge), ...buildOpenAiTransferTools(knowledge)],
+      transferNumber: activeTransferNumber(knowledge),
     };
     this.initialized = true;
 
@@ -381,6 +394,20 @@ export class RetellCustomLlmSession {
         funcCall.arguments = JSON.parse(funcArguments || "{}") as Record<string, unknown>;
       } catch {
         funcCall.arguments = {};
+      }
+
+      if (funcCall.funcName === CALL_TRANSFER_TOOL_NAME && context.transferNumber) {
+        // Retell transfers once this sentence has been spoken.
+        sendJson(this.ws, {
+          response_type: "response",
+          response_id: request.response_id,
+          content: ` ${CALL_TRANSFER_LINE}`,
+          content_complete: true,
+          no_interruption_allowed: true,
+          end_call: false,
+          transfer_number: context.transferNumber,
+        });
+        return;
       }
 
       sendJson(this.ws, {

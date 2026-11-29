@@ -26,6 +26,7 @@ import {
   type VoiceAgentKnowledgeConfig,
   type VoiceAgentPhoneConfig,
 } from "@/lib/retell-voice-agent";
+import { normalizeTransferNumber } from "@/lib/voice-call-transfer";
 
 type KnowledgeSnapshot = {
   status: string;
@@ -41,6 +42,7 @@ export type VoiceAgentSectionKey =
   | "conversation"
   | "knowledge"
   | "booking"
+  | "transfer"
   | "advanced";
 
 type SectionKey = VoiceAgentSectionKey;
@@ -51,6 +53,7 @@ const sections: Array<{ key: SectionKey; label: string; description: string }> =
   { key: "conversation", label: "Conversation", description: "Greeting & instructions" },
   { key: "knowledge", label: "Knowledge", description: "Business context" },
   { key: "booking", label: "Voice booking", description: "Book on calls" },
+  { key: "transfer", label: "Call transfer", description: "Forward to a person" },
   { key: "advanced", label: "Advanced", description: "Call behavior" },
 ];
 
@@ -60,6 +63,7 @@ const SECTION_ICON_PATHS: Record<SectionKey, string[]> = {
   conversation: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
   knowledge: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"],
   booking: ["M8 2v4M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M9 16l2 2 4-4"],
+  transfer: ["M15 3h6v6", "M21 3l-7 7", "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"],
   advanced: ["M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3", "M1 14h6M9 8h6M17 16h6"],
 };
 
@@ -516,6 +520,11 @@ export function VoiceAgentRetellSettings({
       ? { label: "Not used on calls", tone: "neutral" }
       : { label: statusLabel(knowledge.status), tone: knowledge.status === "approved" ? "success" : "warning" },
     booking: knowledgeConfig.enablePhoneBooking ? { label: "On", tone: "success" } : { label: "Off", tone: "neutral" },
+    transfer: !knowledgeConfig.enableCallTransfer
+      ? { label: "Off", tone: "neutral" }
+      : normalizeTransferNumber(knowledgeConfig.transferNumber)
+        ? { label: "On", tone: "success" }
+        : { label: "Needs number", tone: "warning" },
     advanced: { label: "Defaults tuned", tone: "neutral" },
   };
 
@@ -552,6 +561,8 @@ export function VoiceAgentRetellSettings({
           name="enable_phone_booking"
           value={knowledgeConfig.enablePhoneBooking ? "1" : "0"}
         />
+        <input type="hidden" name="enable_call_transfer" value={knowledgeConfig.enableCallTransfer ? "1" : "0"} />
+        <input type="hidden" name="transfer_number" value={knowledgeConfig.transferNumber} />
         {!linkExistingAgent ? <input type="hidden" name="retell_agent_id" value="" /> : null}
 
         <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-5">
@@ -826,6 +837,43 @@ export function VoiceAgentRetellSettings({
               </Link>
               . Save &amp; sync this agent after changing this setting.
             </p>
+          ) : null}
+        </SectionCard>
+
+        <SectionCard
+          sectionKey="transfer" status={sectionStatuses.transfer}
+          title="Call transfer"
+          description="Forward a caller to a real person when they ask for one."
+        >
+          <ToggleRow
+            title="Forward calls to a person"
+            description="Works on phone calls only, not browser test calls."
+            checked={knowledgeConfig.enableCallTransfer}
+            onChange={() =>
+              setKnowledgeConfig((prev) => ({ ...prev, enableCallTransfer: !prev.enableCallTransfer }))
+            }
+            ariaLabel="Toggle forwarding calls to a person"
+          />
+
+          {knowledgeConfig.enableCallTransfer ? (
+            <div className="space-y-4">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[var(--color-text)]">Forward to this number</span>
+                <input
+                  type="tel"
+                  required
+                  value={knowledgeConfig.transferNumber}
+                  onChange={(e) => setKnowledgeConfig((prev) => ({ ...prev, transferNumber: e.target.value }))}
+                  maxLength={32}
+                  className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+                  placeholder="+1 555 123 4567"
+                />
+                <span className="text-xs text-[var(--color-text-muted)]">
+                  Include the country code. Use a person’s phone, not your agent’s number.
+                </span>
+              </label>
+              <p className="text-xs text-[var(--color-text-muted)]">Save &amp; sync this agent after changing these settings.</p>
+            </div>
           ) : null}
         </SectionCard>
 
