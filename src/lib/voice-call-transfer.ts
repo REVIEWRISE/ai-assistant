@@ -7,7 +7,7 @@ export const CALL_TRANSFER_PROMPT_MARKER = "\n\n--- CALL TRANSFER ---\n";
 export const CALL_TRANSFER_LINE = "Sure, I'm connecting you with someone now. Please hold.";
 
 const TOOL_DESCRIPTION =
-  "Forward this phone call to a real person. Use it when the caller asks to speak to a person.";
+  "Forward this phone call to a real person. Use it when the caller asks for a human, a person, a manager, the owner, a representative, an operator, or anyone specific to speak with.";
 
 /** E.164 (+ and country code), or "" when the input is not a usable phone number. */
 export function normalizeTransferNumber(value: string): string {
@@ -24,7 +24,8 @@ export function appendCallTransferPrompt(prompt: string, config: VoiceAgentKnowl
   if (!activeTransferNumber(config)) return prompt;
   const lines = [
     `You can forward this call to a real person with the ${CALL_TRANSFER_TOOL_NAME} tool.`,
-    "Use it whenever the caller asks to speak to a person. Do not try to talk them out of it.",
+    "Call it as soon as the caller asks for a human, a person, a manager (for example the general manager), the owner, a representative, or any named staff member, in any wording.",
+    "Do not ask follow-up questions, do not offer a callback, and do not try to talk them out of it. Just call the tool.",
     "Never say or ask for the forwarding phone number.",
   ];
   return `${prompt}${CALL_TRANSFER_PROMPT_MARKER}${lines.join("\n")}`;
