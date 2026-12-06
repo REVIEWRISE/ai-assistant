@@ -190,6 +190,11 @@ export class RetellCustomLlmSession {
       transferNumber: activeTransferNumber(knowledge),
     };
     this.initialized = true;
+    console.info(
+      `[retell-custom-llm] call ${this.context.callId} type=${String(call.call_type ?? "unknown")} tools=[${this.context.tools
+        .map((t) => t.function.name)
+        .join(",")}] transfer=${this.context.transferNumber ? "on" : "off"}`,
+    );
 
     const usage = await getOrgVoiceMinutesUsage(orgMatch.organizationId);
     if (usage.callsBlocked) {
@@ -396,7 +401,10 @@ export class RetellCustomLlmSession {
         funcCall.arguments = {};
       }
 
+      console.info(`[retell-custom-llm] call ${context.callId} tool call: ${funcCall.funcName}`);
+
       if (funcCall.funcName === CALL_TRANSFER_TOOL_NAME && context.transferNumber) {
+        console.info(`[retell-custom-llm] call ${context.callId} sending transfer`);
         // Retell transfers once this sentence has been spoken.
         sendJson(this.ws, {
           response_type: "response",
